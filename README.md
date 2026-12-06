@@ -7,7 +7,7 @@ Cloudflare Pages serves.
 |---|---|
 | `src/layouts/Base.astro` | What every page shares: the head, the header with the logo, the footer |
 | `src/pages/` | One file per page: `index.astro` is `/`, `privacy.astro` is `/privacy`, `404.astro` the page for addresses that don't exist |
-| `src/styles/global.css` | The styles, in the brand's colours (brand/tokens.css) |
+| `src/styles/global.css` | The styles, in the brand's colours ([brand/tokens.css](https://github.com/sawmillhq/sawmill/blob/main/brand/tokens.css) in the app's repo) |
 | `public/` | Copied into the site as they are: logos, font, favicon and Cloudflare's settings files |
 | `public/_redirects` | Short links: `/download` (the latest .dmg), `/install` (the install script), `/github` |
 | `public/_headers` | Security headers for every response, including the Content-Security-Policy: only this site's own files load |
@@ -16,8 +16,11 @@ Cloudflare Pages serves.
 | `functions/_middleware.js` | Fills in the latest release's version and date on the page |
 | `functions/_lib/release.js` | Reads them from the latest release's `latest.json` on GitHub |
 
-The logos and favicon in `public/` are written by `brand/build.py`: change
-that and run it, never the files by hand. The font is Inter from
+The logos and favicon in `public/` are copies of the app repo's
+[brand/logo](https://github.com/sawmillhq/sawmill/tree/main/brand/logo)
+(`sawmill-logo-light.svg`, `sawmill-logo-dark.svg`, and
+`sawmill-mark-light.svg` as `favicon.svg`), which `brand/build.py` writes
+there. When the logo changes, copy them over again; never edit them here. The font is Inter from
 `@fontsource-variable/inter` (OFL, `public/fonts/OFL.txt`).
 
 A new page is a new file in `src/pages/` that wraps its content in
@@ -45,7 +48,6 @@ Nothing here needs a redeploy when a new version comes out:
 ## Working on it
 
 ```sh
-cd website
 npm install
 npm run dev       # http://localhost:4321, reloads on every change
 npm run preview   # builds, then serves dist/ as Cloudflare would: http://localhost:8788
@@ -58,56 +60,46 @@ the text in the HTML, and the short links (`/download`, `/install`) are a
 
 ## Setting up Cloudflare Pages (once)
 
-GitHub Actions builds and uploads the site (`.github/workflows/website.yml`),
-so the Pages project isn't connected to Git.
+Cloudflare Pages builds the site from this repository itself: no GitHub
+Actions, no tokens.
 
-1. Create the project once, with its production branch `main`:
-   `npx wrangler pages project create sawmill-website --production-branch main`.
-2. In the repository's Actions secrets, add `CLOUDFLARE_API_TOKEN` (a token
-   with Account › Cloudflare Pages › Edit) and `CLOUDFLARE_ACCOUNT_ID`.
-3. Run the "Website" workflow on the latest release tag: the site is then at
-   `sawmill-website.pages.dev`.
-4. Nothing else: the workflow only runs for changes in `website/`.
-5. **Custom domains › Set up a custom domain**: `sawmill.so`. As the domain's
+1. **Workers & Pages › Create › Pages › Connect to Git**, pick
+   `sawmillhq/website`, production branch `main`, framework preset Astro
+   (build command `npm run build`, output directory `dist`). Pages reads the
+   Node version from `.node-version` and finds `functions/` by itself.
+2. Leave preview deployments on for all branches: the Cloudflare app then
+   comments on every pull request with its preview's address.
+3. The first build puts the site at `<project>.pages.dev`.
+4. **Custom domains › Set up a custom domain**: `sawmill.so`. As the domain's
    DNS is on Cloudflare, it adds the record and the certificate itself. Add
    `www.sawmill.so` the same way.
-6. Redirects to `https://sawmill.so`, keeping the path. Pages can't redirect
+5. Redirects to `https://sawmill.so`, keeping the path. Pages can't redirect
    one host name to another, so use **Rules › Redirect Rules** on each zone:
    - Zone `sawmill.so`: when the hostname is `www.sawmill.so`, redirect
      (301) dynamically to `concat("https://sawmill.so", http.request.uri.path)`
      and keep the query string. The `www` name needs a DNS record with the
-     proxy on (step 5 makes one).
+     proxy on (step 4 makes one).
    - Zone `sawmill.team`: the same for every request, with proxied DNS
      records for `sawmill.team` and `www` (an `AAAA` to `100::` is enough,
      as nothing behind them answers).
 
-7. **The development site:** under Custom domains, add `www-dev.sawmill.so`.
-   Then edit its DNS record on the `sawmill.so` zone: CNAME to
-   `dev.sawmill-website.pages.dev` (proxied), so it serves the Pages branch
-   `dev`. Without that it serves production.
-
-8. **Email › Email Routing** on the `sawmill.so` zone: forward
+6. **Email › Email Routing** on the `sawmill.so` zone: forward
    `privacy@sawmill.so` (named in the privacy policy) to a real inbox.
-
-Pull requests that change the website get a preview at
-`<branch>.sawmill-website.pages.dev`, linked from the workflow run's summary.
 
 ## Deploying
 
-- **Development site:** every merge to `main` deploys to
-  [www-dev.sawmill.so](https://www-dev.sawmill.so). It can't be crawled or
+- **Pull requests** get a preview at `<branch>.<project>.pages.dev`,
+  linked in a comment on the pull request. Previews can't be crawled or
   indexed: `robots.txt` disallows everything, every page has
   `<meta name="robots" content="noindex, nofollow">`, and every response has
-  an `X-Robots-Tag: noindex, nofollow` header. Pull request previews get the
-  same.
-- **Production:** every app release (a `v*` tag) also deploys the website
-  to sawmill.so (`.github/workflows/website.yml`).
-- **Website change without an app release, or a rollback:** run the
-  "Website" workflow in GitHub Actions and pick a release tag under "Use
-  workflow from".
+  an `X-Robots-Tag: noindex, nofollow` header.
+- **A merge to `main`** deploys sawmill.so.
+- **A rollback:** revert the change on `main`, or, faster, roll back to an
+  earlier deployment under the Pages project's Deployments in Cloudflare.
 
-The workflow builds everything except production with `NOINDEX=true`
-(`src/indexing.mjs`). A local build counts as production.
+Only a build of `main` may be indexed: `src/indexing.mjs` tells by
+`CF_PAGES_BRANCH`, which Cloudflare sets when it builds. A local build
+counts as production.
 
 ## The privacy policy
 

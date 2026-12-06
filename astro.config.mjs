@@ -2,7 +2,7 @@ import { appendFile } from "node:fs/promises";
 import { defineConfig } from "astro/config";
 import { INDEXABLE } from "./src/indexing.mjs";
 
-// Outside production, also tell crawlers by header not to index anything:
+// In previews, also tell crawlers by header not to index anything:
 // it covers files without a robots <meta>, like images.
 /** @type {import("astro").AstroIntegration} */
 const noindexHeader = {
