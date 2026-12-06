@@ -60,14 +60,16 @@ the text in the HTML, and the short links (`/download`, `/install`) are a
 
 ## Setting up Cloudflare Pages (once)
 
-GitHub Actions builds and uploads the site (`.github/workflows/deploy.yml`),
-so the Pages project isn't connected to Git.
+Cloudflare Pages builds the site from this repository itself: no GitHub
+Actions, no tokens.
 
-1. Create the project once, with its production branch `main`:
-   `npx wrangler pages project create sawmill-website --production-branch main`.
-2. In the repository's Actions secrets, add `CLOUDFLARE_API_TOKEN` (a token
-   with Account › Cloudflare Pages › Edit) and `CLOUDFLARE_ACCOUNT_ID`.
-3. Push to `main`: the site is then at `sawmill-website.pages.dev`.
+1. **Workers & Pages › Create › Pages › Connect to Git**, pick
+   `sawmillhq/website`, production branch `main`, framework preset Astro
+   (build command `npm run build`, output directory `dist`). Pages reads the
+   Node version from `.node-version` and finds `functions/` by itself.
+2. Leave preview deployments on for all branches: the Cloudflare app then
+   comments on every pull request with its preview's address.
+3. The first build puts the site at `<project>.pages.dev`.
 4. **Custom domains › Set up a custom domain**: `sawmill.so`. As the domain's
    DNS is on Cloudflare, it adds the record and the certificate itself. Add
    `www.sawmill.so` the same way.
@@ -86,17 +88,18 @@ so the Pages project isn't connected to Git.
 
 ## Deploying
 
-- **Pull requests** get a preview at `<branch>.sawmill-website.pages.dev`,
-  linked from the workflow run's summary. Previews can't be crawled or
+- **Pull requests** get a preview at `<branch>.<project>.pages.dev`,
+  linked in a comment on the pull request. Previews can't be crawled or
   indexed: `robots.txt` disallows everything, every page has
   `<meta name="robots" content="noindex, nofollow">`, and every response has
   an `X-Robots-Tag: noindex, nofollow` header.
 - **A merge to `main`** deploys sawmill.so.
-- **A rollback:** revert the change on `main`, or, faster, promote an
+- **A rollback:** revert the change on `main`, or, faster, roll back to an
   earlier deployment under the Pages project's Deployments in Cloudflare.
 
-The workflow builds previews with `NOINDEX=true` (`src/indexing.mjs`). A
-local build counts as production.
+Only a build of `main` may be indexed: `src/indexing.mjs` tells by
+`CF_PAGES_BRANCH`, which Cloudflare sets when it builds. A local build
+counts as production.
 
 ## The privacy policy
 

@@ -24,13 +24,13 @@ brand (`brand/`).
   short: what and why, then "Done when". Something found but not fixed now
   becomes an issue too. The repository is public: no private details.
 - **Pull requests:** the maintainer approves the work first; open a PR
-  only when asked, with `Closes #N`. Every PR gets a preview (its address
-  is in the "Deploy" run's summary): look at it for visible changes. Then
+  only when asked, with `Closes #N`. Cloudflare Pages builds every PR into a
+  preview (its address is in Cloudflare's comment on the PR): look at it for visible changes. Then
   merge it yourself once CI passes, without asking again (not with `gh pr
   merge --auto`). **Merging deploys sawmill.so.**
 - **After the merge:** remove the worktree, delete the branch locally and
   on GitHub, `git worktree prune`, `git pull` on `main`.
-- Never deploy by hand with `wrangler`.
+- Never deploy by hand with `wrangler`: Cloudflare builds from Git.
 - **Lessons** that would make the work go better next time go in a skill
   here (this one, when it fits). Keep them short; remove wrong ones.
 
@@ -141,7 +141,5 @@ repo, the `site-audit` skill, and upkeep:
 
 - `npm outdated </dev/null` and `npm audit </dev/null`; update what's
   behind (Astro's changelog for a major version).
-- The actions in `.github/workflows/deploy.yml`, the Node version in
-  `.node-version`, and the pinned `wranglerVersion` there (it stays pinned
-  until a newer one deploys Pages again; see the comment).
+- The Node version in `.node-version` (Cloudflare's build uses it).
 - The fallback version and date on the page (see "The latest release").
