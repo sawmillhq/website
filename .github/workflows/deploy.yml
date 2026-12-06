@@ -1,0 +1,54 @@
+name: Deploy
+
+# Builds the site and uploads it to Cloudflare Pages (project sawmill-website):
+# - a pull request: a preview at <branch>.sawmill-website.pages.dev, built
+#   with NOINDEX=true so search engines never index it,
+# - a merge to main: production, sawmill.so (the Pages branch `main`, the
+#   project's production branch).
+# To roll back, revert on main (or promote an earlier deployment in the
+# Cloudflare dashboard).
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  deploy:
+    name: Build and deploy
+    # Dependabot and forks get no repository secrets.
+    if: github.actor != 'dependabot[bot]' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+        env:
+          NOINDEX: ${{ github.event_name == 'pull_request' }}
+
+      # wrangler also uploads functions/, next to dist/.
+      - name: Upload to Cloudflare Pages
+        id: upload
+        uses: cloudflare/wrangler-action@v4
+        with:
+          # Newer versions hand `pages deploy` over to Workers, which this
+          # Pages project and its token aren't set up for.
+          wranglerVersion: "4.169.1"
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=sawmill-website --branch=${{ github.event_name == 'pull_request' && github.head_ref || 'main' }}
+
+      - name: Show the address
+        env:
+          URL: ${{ steps.upload.outputs.pages-deployment-alias-url || steps.upload.outputs.deployment-url }}
+        run: echo "Deployed to $URL" >> "$GITHUB_STEP_SUMMARY"
