@@ -88,8 +88,9 @@ Actions, no tokens.
 
 ## Deploying
 
-- **Pull requests** get a preview at `<branch>.<project>.pages.dev`,
-  linked in a comment on the pull request. Previews can't be crawled or
+- **Pull requests** get a preview, linked in a comment on the pull
+  request (the address is the branch name with `/` turned into `-`, cut to
+  28 characters, then `.<project>.pages.dev`). Previews can't be crawled or
   indexed: `robots.txt` disallows everything, every page has
   `<meta name="robots" content="noindex, nofollow">`, and every response has
   an `X-Robots-Tag: noindex, nofollow` header.
