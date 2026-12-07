@@ -25,7 +25,10 @@ brand (`brand/`).
   becomes an issue too. The repository is public: no private details.
 - **Pull requests:** the maintainer approves the work first; open a PR
   only when asked, with `Closes #N`. Cloudflare Pages builds every PR into a
-  preview (its address is in Cloudflare's comment on the PR): look at it for visible changes. Then
+  preview: look at it for visible changes. Copy its address from
+  Cloudflare's comment on the PR, never build it from the branch name
+  (Cloudflare turns `/` into `-` and cuts it to 28 characters, and a wrong
+  address answers 404). Then
   merge it yourself once CI passes, without asking again (not with `gh pr
   merge --auto`). **Merging deploys sawmill.so.**
 - **After the merge:** remove the worktree, delete the branch locally and
