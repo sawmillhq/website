@@ -1,0 +1,34 @@
+<!doctype html>
+<!--
+  The app's YouTube embeds (sawmillhq/sawmill, packages/editor/src/embeds.ts).
+  YouTube's player only plays inside an http(s) page, which the app's window
+  isn't, so the app frames this page and this page frames the player. The
+  video is after the "#" (#v=<id>&start=<seconds>), which browsers never
+  send to the server. Its headers are under /embed/* in _headers.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>YouTube video · Sawmill</title>
+  <style>
+    html, body, iframe { width: 100%; height: 100%; margin: 0; border: 0; display: block; }
+  </style>
+</head>
+<body>
+  <iframe title="YouTube video" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe>
+  <script>
+    const frame = document.querySelector("iframe");
+    function show() {
+      const params = new URLSearchParams(location.hash.slice(1));
+      const id = params.get("v") ?? "";
+      const start = params.get("start") ?? "";
+      if (!/^[\w-]{11}$/.test(id)) return frame.removeAttribute("src");
+      frame.src = `https://www.youtube-nocookie.com/embed/${id}${/^\d+$/.test(start) ? `?start=${start}` : ""}`;
+    }
+    addEventListener("hashchange", show);
+    show();
+  </script>
+</body>
+</html>

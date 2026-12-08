@@ -2,7 +2,7 @@
 import Base from "../layouts/Base.astro";
 
 // Change this date with every change to the text below.
-const updated = { iso: "2026-12-02", text: "2 December 2026" };
+const updated = { iso: "2026-12-08", text: "8 December 2026" };
 const contact = "privacy@sawmill.so";
 ---
 
@@ -32,6 +32,8 @@ const contact = "privacy@sawmill.so";
       <li>
         <strong>No cookies, analytics or tracking.</strong> The site sets no
         cookies, and loads no scripts, fonts or images from other companies.
+        The one exception is the page the app shows YouTube videos through
+        (see "Embeds" below), which loads YouTube's player.
       </li>
       <li>
         <strong>Hosting.</strong> The site is hosted by
@@ -74,6 +76,15 @@ const contact = "privacy@sawmill.so";
         account, and what it reads from your workspace goes to that tool's
         provider under their terms. Nothing is sent to an AI until you
         connect one and use it.
+      </li>
+      <li>
+        <strong>Embeds.</strong> A link to a video, design or document on a
+        line of its own (YouTube, Vimeo, Loom, Figma, Google Docs) is shown
+        in the page, loaded from that provider, which receives your IP
+        address and handles it under its own terms. YouTube videos play
+        through a page on this website, as YouTube's player needs one;
+        which video it is stays in your app, after a "#" in the address
+        that's never sent to us.
       </li>
       <li>
         <strong>The log file</strong> stays on your computer. It records what
