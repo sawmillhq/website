@@ -10,3 +10,12 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+
+# The app's YouTube embeds (public/embed/youtube.html): the app frames this
+# page, and it frames YouTube's player, so it drops the site's policy and
+# X-Frame-Options for one that allows just that.
+/embed/*
+  ! Content-Security-Policy
+  ! X-Frame-Options
+  Content-Security-Policy: default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-src https://www.youtube-nocookie.com; base-uri 'none'; form-action 'none'
+  X-Robots-Tag: noindex
